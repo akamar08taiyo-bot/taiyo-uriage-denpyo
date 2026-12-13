@@ -5,7 +5,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseYen, isValidYen, validateDenpyoForOutput } from '../src/lib/denpyoValidation.js'
+import { parseYen, isValidYen, remainingInputValue, validateDenpyoForOutput } from '../src/lib/denpyoValidation.js'
 
 test('parseYen は負数を受け付けない', () => {
   assert.equal(parseYen(-1), 0)
@@ -126,4 +126,12 @@ test('極端な桁数でも破綻しない', () => {
   const huge = Number.MAX_SAFE_INTEGER
   assert.equal(validateDenpyoForOutput({ ...validSlip, items: [{ amount: huge }], total: huge }).ok, true)
   assert.equal(parseYen(Number.MAX_SAFE_INTEGER + 1), Number.MAX_SAFE_INTEGER + 1)
+})
+
+test('介護保険残高の欄は、0 を空欄にしない（未入力と 0 を見分けられる）', () => {
+  assert.equal(remainingInputValue(''), '')
+  assert.equal(remainingInputValue(null), '')
+  assert.equal(remainingInputValue(undefined), '')
+  assert.equal(remainingInputValue(0), 0)
+  assert.equal(remainingInputValue(150000), 150000)
 })

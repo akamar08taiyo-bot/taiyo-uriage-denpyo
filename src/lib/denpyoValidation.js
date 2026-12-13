@@ -30,6 +30,14 @@ export function isValidYen(value) {
 }
 
 /**
+ * 介護保険残高の欄に出す値。未入力（'' ・null・undefined）は空欄、0 は「0」。
+ * 前は value={remaining || ''} で、0 を入れても欄が空のままになり、未入力に見えるのに計算は「残高 0 円＝全額が超過分」になっていた。
+ */
+export function remainingInputValue(remaining) {
+  return remaining === '' || remaining === null || remaining === undefined ? '' : remaining
+}
+
+/**
  * 伝票を出力してよいかを判定する。副作用は持たない。
  * 戻り値の errors は利用者にそのまま見せる日本語の文言。
  */

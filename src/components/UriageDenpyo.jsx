@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { printDoc } from '../print.js'
 import { encodePayload, decodePayload, shortenUrl, readPayloadFromHash, writeClipboard } from '../share.js'
 import { todayInTokyo, isValidDateString } from '../lib/businessDate.js'
-import { parseYen, validateDenpyoForOutput } from '../lib/denpyoValidation.js'
+import { parseYen, remainingInputValue, validateDenpyoForOutput } from '../lib/denpyoValidation.js'
 import { calculate, ratioTenths } from '../lib/denpyoCalc.js'
 import { officeChoices } from '../lib/offices.js'
 import { openedFromShinsei, takeImportRequest } from '../lib/importRequest.js'
@@ -1041,7 +1041,8 @@ export default function UriageDenpyo({
                 type="number"
                 min="0"
                 step="1"
-                value={remaining || ''}
+                // 0 のときも「0」と出す（前は空欄に見えるのに、計算は残高 0 円になっていた）
+                value={remainingInputValue(remaining)}
                 // 未入力（空欄）と 0 は区別する。値が入る場合は非負の整数だけを状態へ入れる。
                 onChange={(e) => setRemaining(e.target.value === '' ? '' : parseYen(e.target.value))}
                 placeholder="超過しそうな時のみ入力"

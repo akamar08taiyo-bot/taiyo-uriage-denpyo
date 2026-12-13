@@ -135,6 +135,24 @@ const specific = {
   await ctx.close()
 }
 
+// ②の1 介護保険残高に 0 を入れたら欄に「0」と出る（前は空欄のまま＝未入力に見えるのに、計算は全額が超過分になっていた）。消すと未入力に戻る
+{
+  const { ctx, page } = await open({ width: 1366, height: 900 }, { ...specific, remaining: 0 })
+  await page.getByText('申請書・見積書作成から読み込みました。').waitFor()
+  const rem = page.getByPlaceholder('超過しそうな時のみ入力')
+  assert.equal(await rem.inputValue(), '0')
+  assert.match(await page.locator('main').innerText(), /保険対象金額\s*¥0/)
+  await rem.fill('')
+  assert.doesNotMatch(await page.locator('main').innerText(), /超過分（実費）/)
+  await rem.pressSequentially('0')
+  assert.equal(await rem.inputValue(), '0')
+  assert.match(await page.locator('main').innerText(), /超過分（実費）/)
+  await rem.pressSequentially('5000')
+  assert.equal(Number(await rem.inputValue()), 5000)
+  assert.match(await page.locator('main').innerText(), /保険対象金額\s*¥5,000/)
+  await ctx.close()
+}
+
 // ③ 住宅改修：1行（工事合計・仕切り）・施工業者
 {
   const { ctx, page } = await open({ width: 1366, height: 900 }, {
